@@ -276,3 +276,4 @@ a{color:var(--primary);text-decoration:none}
 .tip .ic{color:var(--tertiary);margin-block-start:2px;flex:none}
 .tip b{display:block;font-size:12.5px;font-weight:700;margin-block-end:3px;color:var(--tertiary)}
 .tip span{font-size:13px;line-height:1.85;color:var(--on-surface-variant)}
+.eqline{display:block;direction:ltr;text-align:center;unicode-bidi:isolate;font-variant-numeric:tabular-nums;line-height:2.3;margin:8px 0;padding:10px 8px;background:var(--surface-low);border:1px solid var(--outline-variant);border-radius:var(--r-s);font-size:15px;letter-spacing:.2px;overflow-x:auto;white-space:pre-wrap}
