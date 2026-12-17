@@ -832,7 +832,7 @@ window.addEventListener('scroll', () => {
 /* ---------- الإقلاع ---------- */
 async function boot() {
   const tryFetch = async p => { try { const r = await fetch(p, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch { return null; } };
-  const parts = await Promise.all(['./data/curriculum-1.json', './data/curriculum-2.json'].map(tryFetch));
+  const parts = await Promise.all(['./data/curriculum-1.json', './data/curriculum-2.json', './data/curriculum-3.json'].map(tryFetch));
   let units = parts.filter(Boolean).flatMap(j => j.units || []);
   if (!units.length) { const one = await tryFetch('./data/curriculum.json'); units = one?.units || []; }
   DATA = { units };
