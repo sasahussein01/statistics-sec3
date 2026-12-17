@@ -369,21 +369,22 @@ function bindScrollProgress() {
 let QZ = null, tick = null;
 function buildItems(uid, lid) {
   const u = unitOf(uid);
-  const lessons = lid ? [lessonOf(uid, lid)] : u.lessons;
+  if (!u) return [];
+  const lessons = (lid ? [lessonOf(uid, lid)] : u.lessons).filter(Boolean);
   return lessons.flatMap(l => (l.quiz || []).map(q => ({ ...q, uid, lid: l.id, ltitle: l.title })));
 }
 function screenQuiz(uid, lid) {
   const items = buildItems(uid, lid);
   const l = lessonOf(uid, lid);
   QZ = { items, i: 0, answers: [], mode: 'quiz', uid, lid, t0: Date.now() };
-  if (!items.length) return screenHome();
+  if (!items.length) { QZ = null; return unitOf(uid) ? screenUnit(uid) : screenHome(); }
   return questionHTML();
 }
 function screenExam(uid) {
   const items = buildItems(uid, null);
   const u = unitOf(uid);
   QZ = { items, i: 0, answers: [], mode: 'exam', uid, lid: null, t0: Date.now() };
-  if (!items.length) return `<div class="screen"><p>مفيش أسئلة في الوحدة دي.</p></div>`;
+  if (!items.length) { QZ = null; return unitOf(uid) ? screenUnit(uid) : screenHome(); }
   return questionHTML();
 }
 function questionHTML() {
