@@ -49,6 +49,8 @@ const PL = {
   min: n => pl(n, 'دقيقة', 'دقيقتان', 'دقائق', 'دقيقة'),
   try: n => pl(n, 'محاولة', 'محاولتان', 'محاولات', 'محاولة')
 };
+/* المثنى في العربي شايل العدد بنفسه، فمنكتبش الرقم معاه */
+const qty = (n, kind) => n === 2 ? PL[kind](2) : `<span class="num">${n}</span> ${PL[kind](n)}`;
 
 /* ---------- الحالة ---------- */
 const KEY = 'ihsa3.v1';
@@ -102,7 +104,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const main = $('#main');
 let current = '/';
 function go(path, replace) {
-  if (location.hash.slice(1) === path) return render();
+  if (location.hash.slice(1) === path) return route();
   if (replace) location.replace('#' + path); else location.hash = path;
 }
 function parse() {
@@ -172,8 +174,8 @@ function screenHome() {
         <div class="n">الوحدة ${['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة'][i] || i + 1}</div>
         <h3>${esc(u.title)}</h3>
         <div class="meta">
-          <span>${icon('layers', 14)} <span class="num">${u.lessons.length}</span> ${PL.lesson(u.lessons.length)}</span>
-          <span>${icon('quiz', 14)} <span class="num">${u.lessons.reduce((a, l) => a + (l.quiz?.length || 0), 0)}</span> ${PL.q(u.lessons.reduce((a, l) => a + (l.quiz?.length || 0), 0))}</span>
+          <span>${icon('layers', 14)} ${qty(u.lessons.length, 'lesson')}</span>
+          <span>${icon('quiz', 14)} ${qty(u.lessons.reduce((a, l) => a + (l.quiz?.length || 0), 0), 'q')}</span>
           <span>${icon('checkCircle', 14)} ${n2(d)} مكتمل</span>
         </div>
       </div>
@@ -202,7 +204,7 @@ function screenHome() {
       <div class="stat"><b><span class="num">${done}/${total}</span></b><span>دروس مكتملة</span></div>
       <div class="stat"><b>${n2(S.attempts.length)}</b><span>اختبارات</span></div>
     </div>
-    <div class="sec-head"><h2>الوحدات</h2><span class="link"><span class="num">${total}</span> ${PL.lesson(total)}</span></div>
+    <div class="sec-head"><h2>الوحدات</h2><span class="link">${qty(total, 'lesson')}</span></div>
     ${units || '<p class="msg bot">جارٍ تحميل المنهج…</p>'}
     <div class="tip">${icon('bulb', 18)}
       <div><b>نصيحة سريعة</b><span>${esc(TIPS[new Date().getDate() % TIPS.length])}</span></div>
@@ -228,17 +230,17 @@ function screenUnit(uid) {
     </button>`;
   }).join('');
   return `<header class="appbar"><button class="iconbtn" data-back aria-label="رجوع">${icon('back', 24)}</button>
-      <div class="ttl"><h1>${esc(u.title)}</h1><div class="sub"><span class="num">${d}</span> من <span class="num">${u.lessons.length}</span> ${PL.lesson(u.lessons.length)} مكتملة</div></div></header>
+      <div class="ttl"><h1>${esc(u.title)}</h1><div class="sub"><span class="num">${d}</span> من ${qty(u.lessons.length, 'lesson')} مكتملة</div></div></header>
     <div class="screen">
       <div class="hero-progress">${ring(q, 64, 6)}
-        <div class="t"><h2>تقدّمك في الوحدة</h2><p>${q >= 100 ? 'خلصت الوحدة كلها. جرّب الامتحان التجريبي.' : `فاضل <span class="num">${u.lessons.length - d}</span> ${PL.lesson(u.lessons.length - d)} وتكون خلصت الوحدة.`}</p></div>
+        <div class="t"><h2>تقدّمك في الوحدة</h2><p>${q >= 100 ? 'خلصت الوحدة كلها. جرّب الامتحان التجريبي.' : `فاضل ${qty(u.lessons.length - d, 'lesson')} وتكون خلصت الوحدة.`}</p></div>
       </div>
       <div class="sec-head"><h2>الدروس</h2></div>
       <div class="card" style="padding:4px 6px">${rows}</div>
       <div class="sec-head"><h2>اختبر نفسك</h2></div>
       <button class="exam-card" data-go="/exam/${uid}">
         <span class="icw">${icon('timer', 22)}</span>
-        <span class="txt"><b>امتحان الوحدة التجريبي</b><span><span class="num">${u.lessons.reduce((a, l) => a + (l.quiz?.length || 0), 0)}</span> ${PL.q(u.lessons.reduce((a, l) => a + (l.quiz?.length || 0), 0))} · بمراجعة الأخطاء</span></span>
+        <span class="txt"><b>امتحان الوحدة التجريبي</b><span>${qty(u.lessons.reduce((a, l) => a + (l.quiz?.length || 0), 0), 'q')} · بمراجعة الأخطاء</span></span>
         ${icon('chev', 20)}
       </button>
     </div>`;
@@ -332,7 +334,7 @@ function screenLesson(uid, lid) {
         <div class="chips">
           ${l.pages ? `<span class="chip">${icon('book', 13)} ص <span class="num">${l.pages[0]}–${l.pages[1]}</span></span>` : ''}
           <span class="chip">${icon('clock', 13)} <span class="num">${readMin(l)}</span> ${PL.min(readMin(l))}</span>
-          <span class="chip">${icon('quiz', 13)} <span class="num">${l.quiz?.length || 0}</span> ${PL.q(l.quiz?.length || 0)}</span>
+          <span class="chip">${icon('quiz', 13)} ${qty(l.quiz?.length || 0, 'q')}</span>
         </div>
       </div>
       ${l.summary ? `<p class="prose" style="color:var(--on-surface-variant);font-size:15.5px;margin-block-end:22px">${fmt(l.summary)}</p>` : ''}
@@ -490,13 +492,13 @@ function screenTests() {
       return `<button class="lesson-row" data-go="/quiz/${u.id}/${l.id}">
         <span class="idx">${icon('quiz', 16)}</span>
         <span class="txt"><h4>${esc(l.title)}</h4>
-          <span class="meta"><span><span class="num">${l.quiz?.length || 0}</span> ${PL.q(l.quiz?.length || 0)}</span>${b != null ? `<i class="dot"></i><span>أفضل نتيجة ${n2(b)}٪</span>` : ''}</span></span>
+          <span class="meta"><span>${qty(l.quiz?.length || 0, 'q')}</span>${b != null ? `<i class="dot"></i><span>أفضل نتيجة ${n2(b)}٪</span>` : ''}</span></span>
         ${icon('chev', 20, 'class="chev"')}</button>`;
     }).join('');
     return `<div class="sec-head"><h2>${esc(u.title)}</h2></div>
       <button class="exam-card" data-go="/exam/${u.id}">
         <span class="icw">${icon('trophy', 22)}</span>
-        <span class="txt"><b>امتحان الوحدة التجريبي</b><span><span class="num">${u.lessons.reduce((a, l) => a + (l.quiz?.length || 0), 0)}</span> ${PL.q(u.lessons.reduce((a, l) => a + (l.quiz?.length || 0), 0))}</span></span>
+        <span class="txt"><b>امتحان الوحدة التجريبي</b><span>${qty(u.lessons.reduce((a, l) => a + (l.quiz?.length || 0), 0), 'q')}</span></span>
         ${ex != null ? `<span class="badge-score">${n2(ex)}٪</span>` : icon('chev', 20)}
       </button>
       <div class="card" style="padding:4px 6px">${rows}</div>`;
@@ -519,7 +521,7 @@ function screenProgress() {
         <span style="font-size:13.5px;font-weight:600">${esc(u.title)}</span>
         <span class="num" style="font-size:12.5px;font-weight:700;color:var(--on-surface-variant)">${q}٪</span></div>
       <div class="bar"><i style="width:${q}%;background:${['var(--primary)', 'var(--secondary)', 'var(--tertiary)'][i % 3]}"></i></div>
-      <div style="font-size:11.5px;color:var(--on-surface-variant);margin-block-start:5px"><span class="num">${d}</span> من <span class="num">${u.lessons.length}</span> ${PL.lesson(u.lessons.length)}</div>
+      <div style="font-size:11.5px;color:var(--on-surface-variant);margin-block-start:5px"><span class="num">${d}</span> من ${qty(u.lessons.length, 'lesson')}</div>
     </div>`;
   }).join('');
 
@@ -569,7 +571,7 @@ function screenProgress() {
       <div class="streak">${icon('flame', 16)} ${n2(streak())}</div></header>
     <div class="screen">
       <div class="hero-progress">${ring(p, 68, 6.5)}
-        <div class="t"><h2>خلصت <span class="num">${p}٪</span> من المنهج</h2><p><span class="num">${done}</span> من <span class="num">${total}</span> ${PL.lesson(total)}. ${p >= 100 ? 'المنهج كامل — وقت المراجعة النهائية.' : 'كمّل بالخطوة اللي تحت.'}</p></div></div>
+        <div class="t"><h2>خلصت <span class="num">${p}٪</span> من المنهج</h2><p><span class="num">${done}</span> من ${qty(total, 'lesson')}. ${p >= 100 ? 'المنهج كامل — وقت المراجعة النهائية.' : 'كمّل بالخطوة اللي تحت.'}</p></div></div>
       <div class="stats-row">
         <div class="stat"><b>${n2(avg)}٪</b><span>متوسط الدرجات</span></div>
         <div class="stat"><b>${n2(best)}٪</b><span>أفضل نتيجة</span></div>
@@ -596,6 +598,7 @@ const SYS = `إنت مساعد مذاكرة لمادة الإحصاء، للصف
 اتكلم بالمصري البسيط، وباللهجة المصرية في الشرح، والمصطلحات الإحصائية اكتبها بالعربي وبعدها المصطلح بالإنجليزي بين قوسين أول مرة بس.
 شرحك لازم يكون على خطوات: الفكرة الأول، بعدين الخطوات واحدة واحدة، وبعدين مثال بالأرقام محلول لآخره.
 استخدم أرقام عادية (0-9) وسيب الأرقام في اتجاهها الطبيعي جوه الجملة.
+ماتكتبش معادلات بصيغة LaTeX ولا تستخدم علامة $ خالص؛ اكتب الرموز زي ما هي: μ، σ، ص، ك، س، م.
 لو الطالب طلب شرح درس، اشرح من النص اللي اتبعتلك وماتألفش محتوى مش موجود فيه، ولو محتاج توضيح زيادة قول إن ده شرح إضافي.
 لو طلب اختبار أو أسئلة، اعمل من 3 لـ 5 أسئلة اختيار من متعدد، وحط الإجابة الصحيحة في الآخر بعد سطر "الإجابات".
 ماتكتبش أكتر من 350 كلمة إلا لو الطالب طلب تفصيل أكتر. استخدم عناوين قصيرة وقوائم لو الكلام طويل.
@@ -627,7 +630,9 @@ function mdLite(t = '') {
     return `<p>${inline(b).replace(/\n/g, '<br>')}</p>`;
   }).join('');
 }
-const inline = s => esc(s)
+const TEX = [[/\\bar\s*\{?\s*x\s*\}?/g, 'م'], [/\\mu/g, 'μ'], [/\\sigma/g, 'σ'], [/\\pi/g, 'π'], [/\\alpha/g, 'α'], [/\\beta/g, 'β'], [/\\theta/g, 'θ'], [/\\le(q)?/g, '≤'], [/\\ge(q)?/g, '≥'], [/\\ne(q)?/g, '≠'], [/\\times/g, '×'], [/\\div/g, '÷'], [/\\pm/g, '±']];
+const deTex = t => TEX.reduce((a, [re, to]) => a.replace(re, to), t.replace(/\$([^$\n]{1,60})\$/g, '$1'));
+const inline = s => esc(deTex(s))
   .replace(/`([^`]+)`/g, '<code>$1</code>')
   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
   .replace(NUMRUN, m => `<span class="num">${m}</span>`);
@@ -635,27 +640,42 @@ const inline = s => esc(s)
 function bubble(role, text) {
   return `<div class="msg ${role === 'user' ? 'me' : 'bot'}">${role === 'user' ? esc(text) : mdLite(text)}</div>`;
 }
+function pickerHTML() {
+  return `<div class="lpick">${DATA.units.map(u => `<div class="lpu">
+      <h3>${esc(u.title)}</h3>
+      ${u.lessons.map(l => `<button class="lp" data-ask="${u.id}/${l.id}">
+        <span class="lpic">${icon('book', 16)}</span>
+        <span class="lpt">${esc(l.title)}</span>
+        <span class="lpm">${qty(l.quiz?.length || 0, 'q')}</span>
+        ${icon('chev', 16)}
+      </button>`).join('')}
+    </div>`).join('')}</div>`;
+}
 function screenAssistant() {
   const msgs = S.chat.map(m => bubble(m.role, m.content)).join('');
   const ctx = S.ctx && lessonOf(S.ctx.uid, S.ctx.lid);
   const chips = ['اشرح الدرس ده بالتفصيل', 'اعطني مثال محلول', 'اختبرني بأسئلة في الدرس', 'إيه الفرق بين المتوسط والوسيط؟'];
+  const empty = `<div class="empty-chat${ctx ? '' : ' compact'}">
+        <div class="spark">${icon('spark', 30)}</div>
+        <h2>${ctx ? 'الدرس محمّل عندي' : 'اختار درس وأنا أشرحهولك'}</h2>
+        <p>${ctx ? 'اسأل عن الدرس اللي فاتحه براحتك، أو اختار من الاقتراحات اللي تحت.' : 'اختار درس من المنهج وأنا أشرحه خطوة بخطوة بالأرقام والأمثلة اللي فيه، أو اكتب سؤالك براحتك.'}</p>
+      </div>`;
   return `<header class="appbar" style="padding-inline:16px"><div class="ttl"><h1>المساعد</h1>
       <div class="sub">معلم الإحصاء — اسأل براحتك</div></div>
       ${S.chat.length ? `<button class="iconbtn" data-clear-chat aria-label="محادثة جديدة">${icon('refresh', 21)}</button>` : ''}</header>
-    ${ctx ? `<div class="ctx">${icon('book', 14)}<span>سياق: ${esc(ctx.title)}</span>
-      <button data-clear-ctx aria-label="إزالة السياق">${icon('close', 14)}</button></div>` : ''}
-    <div class="chat" id="chat">${msgs || `<div class="empty-chat">
-        <div class="spark">${icon('spark', 30)}</div>
-        <h2>اسأل أي حاجة في الإحصاء</h2>
-        <p>اشرح لك أي درس، أحل معاك أي مسألة خطوة بخطوة، أو أختبرك بأسئلة.</p>
-      </div>`}</div>
-    ${!S.chat.length ? `<div class="suggest">${chips.map(c => `<button data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+    ${ctx ? `<div class="ctx"><button class="ctxmain" data-pick-open>${icon('book', 14)}<span>سياق: ${esc(ctx.title)}</span></button>
+      <button class="ctxclear" data-clear-ctx aria-label="إزالة السياق">${icon('close', 14)}</button></div>` : ''}
+    <div class="chat" id="chat">${msgs || (empty + (ctx ? '' : pickerHTML()))}</div>
+    ${!S.chat.length && ctx ? `<div class="suggest">${chips.map(c => `<button data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
     <form class="composer" id="cform"><div class="box">
       <textarea id="cin" rows="1" placeholder="اكتب سؤالك…" aria-label="رسالتك"></textarea>
       <button class="send" type="submit" id="sbtn" aria-label="إرسال">${icon('send', 20)}</button>
-    </div></form>`;
+    </div></form>
+    ${ctx ? `<div class="sheetwrap" id="psheet" hidden><div class="scrim" data-pick-close></div>
+      <div class="sheet" role="dialog" aria-label="اختار درس"><div class="sheeth"><h2>غيّر الدرس</h2>
+      <button class="iconbtn" data-pick-close aria-label="إغلاق">${icon('close', 20)}</button></div>
+      <div class="sheetb">${pickerHTML()}</div></div></div>` : ''}`;
 }
-
 async function callLLM(messages, onDelta, ep) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 45000);
@@ -708,6 +728,8 @@ async function sendChat(text) {
   const ta = $('#cin'); if (ta) { ta.value = ''; ta.style.height = 'auto'; }
   document.querySelector('.suggest')?.remove();
   document.querySelector('.empty-chat')?.remove();
+  document.querySelector('#chat .lpick')?.remove();
+  { const sh = document.querySelector('#psheet'); if (sh) sh.hidden = true; }
   const me = document.createElement('div');
   me.className = 'msg me'; me.textContent = text; chat.appendChild(me);
   const bot = document.createElement('div');
@@ -767,7 +789,7 @@ function route() {
       if (r === 'lesson') bindScrollProgress();
       if (r === 'assistant') {
         const chat = chatEl();
-        if (chat) chat.scrollTop = chat.scrollHeight;
+        if (chat) chat.scrollTop = S.chat.length ? chat.scrollHeight : 0;
         const ta = $('#cin');
         if (ta) {
           ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; });
@@ -802,7 +824,7 @@ function toggleDone(key) {
   route();
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('button, [data-go]');
+  const t = e.target.closest('button, [data-go], [data-pick-close]');
   if (!t) return;
   const d = t.dataset;
   if (d.opt != null && QZ) { answer(+d.opt); return; }
@@ -813,6 +835,8 @@ document.addEventListener('click', e => {
   }
   if (d.toggleDone) { toggleDone(d.toggleDone); return; }
   if (d.ask) { S.ctx = { uid: d.ask.split('/')[0], lid: d.ask.split('/')[1] }; save(); go('/assistant'); setTimeout(() => sendChat('اشرح الدرس ده بالتفصيل'), 350); return; }
+  if (d.pickOpen != null) { const sh = $('#psheet'); if (sh) sh.hidden = false; return; }
+  if (d.pickClose != null) { const sh = $('#psheet'); if (sh) sh.hidden = true; return; }
   if (d.clearCtx != null) { S.ctx = null; save(); route(); return; }
   if (d.clearChat != null) { S.chat = []; save(); route(); return; }
   if (d.retry != null) { retryChat(); return; }
