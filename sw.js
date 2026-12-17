@@ -1,5 +1,5 @@
-const CACHE = 'ihsa3-v1';
-const ASSETS = ['./', './index.html', './styles.css', './app.js', './figures.js', './manifest.webmanifest', './data/curriculum.json',
+const CACHE = 'ihsa3-v3';
+const ASSETS = ['./', './index.html', './styles.css', './app.js', './figures.js', './manifest.webmanifest', './data/curriculum-1.json', './data/curriculum-2.json',
   './fonts/IBMPlexSansArabic-400-arabic.woff2', './fonts/IBMPlexSansArabic-400-latin.woff2',
   './fonts/IBMPlexSansArabic-500-arabic.woff2', './fonts/IBMPlexSansArabic-500-latin.woff2',
   './fonts/IBMPlexSansArabic-600-arabic.woff2', './fonts/IBMPlexSansArabic-600-latin.woff2',
@@ -12,14 +12,12 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+/* شبكة أولًا: أحدث نسخة دايمًا لو النت شغال، والكاش للعمل بدون نت */
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(caches.match(e.request).then(hit => {
-    const net = fetch(e.request).then(res => {
-      if (res.ok) caches.open(CACHE).then(c => c.put(e.request, res.clone()));
-      return res;
-    }).catch(() => hit);
-    return hit || net;
-  }));
+  e.respondWith(fetch(e.request).then(res => {
+    if (res.ok) caches.open(CACHE).then(c => c.put(e.request, res.clone()));
+    return res;
+  }).catch(() => caches.match(e.request).then(hit => hit || caches.match('./index.html'))));
 });
