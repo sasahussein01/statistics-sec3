@@ -632,13 +632,15 @@ function mdLite(t = '') {
   }).join('');
 }
 const TEX = [[/\\bar\s*\{?\s*x\s*\}?/g, 'م'], [/\\mu/g, 'μ'], [/\\sigma/g, 'σ'], [/\\pi/g, 'π'], [/\\alpha/g, 'α'], [/\\beta/g, 'β'], [/\\theta/g, 'θ'], [/\\le(q)?/g, '≤'], [/\\ge(q)?/g, '≥'], [/\\ne(q)?/g, '≠'], [/\\times/g, '×'], [/\\div/g, '÷'], [/\\pm/g, '±']];
-const deTex = t => TEX.reduce((a, [re, to]) => a.replace(re, to),
-  t.replace(/\$+/g, '')
-   .replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1) ÷ ($2)')
-   .replace(/\\(?:d?frac|sqrt)\b/g, '')
-   .replace(/\\[a-zA-Z]+/g, '')
-   .replace(/\\[()\[\]{}]/g, '')
-   .replace(/[{}]/g, ''));
+const deTex = t => {
+  let x = t.replace(/\$+/g, '');
+  for (const [re, to] of TEX) x = x.replace(re, to);
+  return x
+    .replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1) ÷ ($2)')
+    .replace(/\\[a-zA-Z]+/g, '')
+    .replace(/\\[()\[\]{}]/g, '')
+    .replace(/[{}]/g, '');
+};
 const inline = s => esc(deTex(s))
   .replace(/`([^`]+)`/g, '<code>$1</code>')
   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
