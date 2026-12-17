@@ -114,6 +114,7 @@ function paint(html, { nav = true, after } = {}) {
   const draw = () => {
     main.innerHTML = html;
     main.className = 'view' + (nav ? '' : ' no-nav') + (current === '/assistant' ? ' chat-view' : '');
+    document.body.classList.toggle('chat-mode', current === '/assistant');
     $('#navbar').classList.toggle('hide', !nav);
     $('#navbar').innerHTML = navHTML();
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -706,6 +707,7 @@ async function sendChat(text) {
   const box = $('#cform'); if (box) box.reset?.();
   const ta = $('#cin'); if (ta) { ta.value = ''; ta.style.height = 'auto'; }
   document.querySelector('.suggest')?.remove();
+  document.querySelector('.empty-chat')?.remove();
   const me = document.createElement('div');
   me.className = 'msg me'; me.textContent = text; chat.appendChild(me);
   const bot = document.createElement('div');
