@@ -1,4 +1,4 @@
-const CACHE = 'ihsa3-v4';
+const CACHE = 'ihsa3-v5';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './figures.js', './manifest.webmanifest', './data/curriculum-1.json', './data/curriculum-2.json', './data/curriculum-3.json',
   './fonts/IBMPlexSansArabic-400-arabic.woff2', './fonts/IBMPlexSansArabic-400-latin.woff2',
   './fonts/IBMPlexSansArabic-500-arabic.woff2', './fonts/IBMPlexSansArabic-500-latin.woff2',
