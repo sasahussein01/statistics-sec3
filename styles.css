@@ -293,3 +293,28 @@ main.chat-view .empty-chat{flex:1;justify-content:center;padding-bottom:40px}
 .tip b{display:block;font-size:12.5px;font-weight:700;margin-block-end:3px;color:var(--tertiary)}
 .tip span{font-size:13px;line-height:1.85;color:var(--on-surface-variant)}
 .eqline{display:block;direction:ltr;text-align:center;unicode-bidi:isolate;font-variant-numeric:tabular-nums;line-height:2.3;margin:8px 0;padding:10px 8px;background:var(--surface-low);border:1px solid var(--outline-variant);border-radius:var(--r-s);font-size:15px;letter-spacing:.2px;overflow-x:auto;white-space:pre-wrap}
+
+/* اختيار الدرس للمساعد */
+.ctx{padding:4px 6px 4px 14px}
+.ctx .ctxmain{display:flex;align-items:center;gap:8px;flex:1;min-width:0;width:auto;height:auto;border-radius:var(--r-full);padding:6px 2px;font-size:12px;font-weight:600;color:inherit}
+.ctx .ctxmain span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+.ctx .ctxclear{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--on-secondary-container) 10%,transparent)}
+main.chat-view .empty-chat.compact{flex:none;justify-content:flex-start;padding:26px 22px 8px}
+.lpick{display:flex;flex-direction:column;gap:16px;padding:4px 0 2px}
+.lpu h3{font-size:11.5px;font-weight:700;color:var(--on-surface-variant);margin-block-end:7px}
+.lp{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:12px 13px;border-radius:var(--r-m);background:var(--surface-low);border:1px solid var(--outline-variant);margin-block-end:7px;transition:transform .14s}
+.lp:active{transform:scale(.985)}
+.lp .lpic{color:var(--primary);flex:none;display:grid;place-items:center}
+.lp .lpt{flex:1;min-width:0;font-size:13.5px;font-weight:600;line-height:1.65}
+.lp .lpm{font-size:11px;font-weight:600;color:var(--on-surface-variant);flex:none;font-variant-numeric:tabular-nums}
+.lp > svg:last-child{color:var(--outline);flex:none}
+.sheetwrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheetwrap[hidden]{display:none}
+.sheetwrap .scrim{position:absolute;inset:0;background:rgba(0,0,0,.42);animation:fade .2s ease both}
+.sheet{position:relative;width:100%;max-width:560px;max-height:80dvh;background:var(--surface);border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 34px rgba(0,0,0,.2);animation:sheetup .24s cubic-bezier(.2,.7,.2,1) both}
+.sheeth{display:flex;align-items:center;gap:10px;padding:13px 14px 9px 16px;border-block-end:1px solid var(--outline-variant);flex:none}
+.sheeth h2{flex:1;font-size:16px}
+.sheetb{overflow-y:auto;overscroll-behavior:contain;padding:14px 16px calc(18px + env(safe-area-inset-bottom));scrollbar-width:none}
+.sheetb::-webkit-scrollbar{display:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes sheetup{from{transform:translateY(20px);opacity:.5}to{transform:none;opacity:1}}
