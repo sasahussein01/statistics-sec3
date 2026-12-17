@@ -168,7 +168,7 @@ function screenHome() {
     return `<button class="unit" data-go="/unit/${u.id}">
       ${ring(q, 48)}
       <div class="txt">
-        <div class="n">الوحدة ${['الأولى','الثانية','الثالثة','الرابعة'][i] || i + 1}</div>
+        <div class="n">الوحدة ${['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة'][i] || i + 1}</div>
         <h3>${esc(u.title)}</h3>
         <div class="meta">
           <span>${icon('layers', 14)} <span class="num">${u.lessons.length}</span> ${PL.lesson(u.lessons.length)}</span>
@@ -244,6 +244,8 @@ function screenUnit(uid) {
 }
 
 /* ---------- نص منسّق ---------- */
+/* سطر معادلة: رموز رياضية وأقل من كلمة عربية حقيقية → يُعرض كسطر LTR */
+const isFormula = l => /[=÷√Σ^²×]/.test(l) && !/[\u0600-\u06FF]{4,}/.test(l.replace(/[سص]/g, ''));
 function prose(txt = '') {
   return String(txt).split(/\n{2,}/).map(p => {
     const t = p.trim();
@@ -252,7 +254,7 @@ function prose(txt = '') {
     if (lines.length > 1 && lines.every(l => /^\s*[-•*]\s+/.test(l))) {
       return `<ul style="margin:10px 0;padding-inline-start:20px">${lines.map(l => `<li>${fmt(l.replace(/^\s*[-•*]\s+/, ''))}</li>`).join('')}</ul>`;
     }
-    return `<p>${lines.map(fmt).join('<br>')}</p>`;
+    return `<p>${lines.map(l => isFormula(l) ? `<span class="eqline" dir="ltr">${esc(l.trim())}</span>` : fmt(l)).join('<br>')}</p>`;
   }).join('');
 }
 const NUMRUN = /[0-9٠-٩][0-9٠-٩\s.,،٪%×÷+\-=<>≤≥:()\/]*[0-9٠-٩٪%]|[0-9٠-٩]/g;
@@ -261,6 +263,24 @@ const fmt = s => esc(s)
   .replace(NUMRUN, m => `<span class="num">${m}</span>`);
 const words = l => [l.summary, ...(l.sections || []).map(s => s.body), ...(l.examples || []).map(e => e.body), ...(l.keyPoints || [])].join(' ').split(/\s+/).filter(Boolean).length;
 const readMin = l => Math.max(2, Math.round(words(l) / 150));
+
+/* ---------- اختيار الشكل المناسب للموضوع ---------- */
+const FIG_RULES = [
+  [/ارتباط|انحدار|انتشار|خط الاتجاه/, 'scatter', 'شكل توضيحي لمخطط الانتشار وخط الاتجاه'],
+  [/فن|اتحاد|تقاطع|متنافي|حدثين/, 'venn', 'شكل توضيحي لعلاقة الحدثين'],
+  [/شجرة|شرطي/, 'tree', 'شكل توضيحي لشجرة الاحتمالات'],
+  [/مدرج|فئات|تبويب تكراري/, 'histogram', 'شكل توضيحي للمدرج التكراري'],
+  [/طبيعي|اعتدال|منحنى/, 'normal', 'شكل توضيحي للمنحنى الطبيعي'],
+  [/تشتت|انحراف|تباين/, 'normal', 'شكل توضيحي لانتشار القيم حول المتوسط'],
+  [/دائري|نسب/, 'pie', 'شكل توضيحي للتوزيع النسبي'],
+  [/متوسط|وسيط|منوال|نزعة/, 'bars', 'شكل توضيحي لمقارنة القيم'],
+  [/متغير عشوائي|توزيع/, 'linechart', 'شكل توضيحي لتغير القيم']
+];
+function autoFigure(sec) {
+  const t = (sec.heading || '') + ' ' + (sec.body || '').slice(0, 240);
+  for (const [re, name, cap] of FIG_RULES) if (re.test(t)) return { name, cap };
+  return null;
+}
 
 /* ---------- قارئ الدرس ---------- */
 function screenLesson(uid, lid) {
@@ -271,12 +291,17 @@ function screenLesson(uid, lid) {
   const prev = u.lessons[idx - 1], next = u.lessons[idx + 1];
   S.last = { uid, lid, at: Date.now() }; S.seen[uid + '/' + lid] = Date.now(); save(); markDay();
 
-  const sections = (l.sections || []).map((s, i) => `
-    <section class="section">
+  let figBudget = 2;
+  const sections = (l.sections || []).map((s, i) => {
+    let fig = null, cap = s.figureCaption;
+    if (s.figure && figure(s.figure)) { fig = s.figure; }
+    else if (figBudget > 0 && i < 4) { const a = autoFigure(s); if (a) { fig = a.name; cap = cap || a.cap; figBudget--; } }
+    return `<section class="section">
       <h2><span class="badge">${n2(i + 1)}</span>${esc(s.heading)}</h2>
       <div class="prose">${prose(s.body)}</div>
-      ${s.figure && figure(s.figure) ? `<figure class="figure">${figure(s.figure)}${s.figureCaption ? `<figcaption>${esc(s.figureCaption)}</figcaption>` : ''}</figure>` : ''}
-    </section>`).join('');
+      ${fig ? `<figure class="figure">${figure(fig)}${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>` : ''}
+    </section>`;
+  }).join('');
 
   const examples = (l.examples || []).map(e => {
     const steps = String(e.body || '').split('\n').filter(x => x.trim());
@@ -803,14 +828,11 @@ window.addEventListener('scroll', () => {
 
 /* ---------- الإقلاع ---------- */
 async function boot() {
-  try {
-    const r = await fetch('./data/curriculum.json', { cache: 'no-cache' });
-    if (!r.ok) throw new Error('no data');
-    DATA = await r.json();
-    if (!DATA.units?.length) throw new Error('empty');
-  } catch (e) {
-    DATA = { units: [] };
-  }
+  const tryFetch = async p => { try { const r = await fetch(p, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch { return null; } };
+  const parts = await Promise.all(['./data/curriculum-1.json', './data/curriculum-2.json'].map(tryFetch));
+  let units = parts.filter(Boolean).flatMap(j => j.units || []);
+  if (!units.length) { const one = await tryFetch('./data/curriculum.json'); units = one?.units || []; }
+  DATA = { units };
   route();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('./sw.js').catch(() => { });
