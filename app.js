@@ -113,7 +113,7 @@ function parse() {
 function paint(html, { nav = true, after } = {}) {
   const draw = () => {
     main.innerHTML = html;
-    main.className = 'view' + (nav ? '' : ' no-nav');
+    main.className = 'view' + (nav ? '' : ' no-nav') + (current === '/assistant' ? ' chat-view' : '');
     $('#navbar').classList.toggle('hide', !nav);
     $('#navbar').innerHTML = navHTML();
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -711,13 +711,13 @@ async function sendChat(text) {
   const bot = document.createElement('div');
   bot.className = 'msg bot'; bot.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
   chat.appendChild(bot);
-  chat.scrollIntoView({ block: 'end' });
+  chat.scrollTop = chat.scrollHeight;
   const sb = $('#sbtn'); if (sb) sb.disabled = true;
 
   const history = [...S.chat.slice(-10).map(m => ({ role: m.role, content: m.content })), { role: 'user', content: text }];
   const messages = [{ role: 'system', content: SYS + lessonContext() }, ...history];
   let acc = '';
-  const paint2 = t => { acc = t; bot.innerHTML = mdLite(t); chat.scrollIntoView({ block: 'end' }); };
+  const paint2 = t => { acc = t; bot.innerHTML = mdLite(t); chat.scrollTop = chat.scrollHeight; };
   try {
     let out;
     try { out = await callLLM(messages, paint2, PRIMARY); }
